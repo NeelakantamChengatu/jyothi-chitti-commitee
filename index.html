@@ -3,70 +3,373 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>చిట్టీ మేనేజ్‌మెంట్</title>
+  <title>ఓం జ్యోతి చిట్ ఫండ్</title>
+  <link rel="manifest" href="manifest.json" />
   <style>
     body { font-family: Arial, sans-serif; margin: 20px; background: #f4f6f9; color: #0f172a; }
+    .brand-title {
+      text-align: center;
+      font-size: 28px;
+      font-weight: 800;
+      margin: 0 0 20px 0;
+      padding: 16px 20px;
+      border-radius: 14px;
+      color: #fff;
+      background: linear-gradient(135deg, #b91c1c, #ea580c, #d97706);
+      box-shadow: 0 6px 18px rgba(185, 28, 28, 0.28);
+      letter-spacing: 0.5px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+      border-bottom: 4px solid #fef08a;
+    }
     .card { background: #fff; padding: 16px; border-radius: 8px; margin-bottom: 18px; border: 1px solid #e2e8f0; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    .profile-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+    .stat-box { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0369a1; border-radius: 8px; padding: 12px 14px; }
+    .stat-box.highlight { background: #f0fdf4; border-left-color: #059669; }
+    .stat-box.warn { background: #fef2f2; border-left-color: #dc2626; }
+    .stat-label { font-size: 12px; color: #475569; font-weight: bold; margin-bottom: 4px; }
+    .stat-value { font-size: 17px; font-weight: 800; color: #0f172a; }
     .controls { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
     input, select, button { padding: 8px 10px; font-size: 14px; border: 1px solid #cbd5e1; border-radius: 6px; }
     button { background: #0f172a; color: #fff; cursor: pointer; border: none; }
     button.secondary { background: #475569; }
-    button.lift-btn { background: #0369a1; padding: 5px 10px; font-size: 13px; }
+    button.success { background: #059669; }
+    button.danger { background: #dc2626; padding: 5px 9px; font-size: 13px; }
+    button.edit-btn { background: #0369a1; padding: 5px 9px; font-size: 13px; }
     button.mini-btn { padding: 8px 10px; background: #0369a1; white-space: nowrap; }
-    .witness-wrap { position: relative; }
-    .witness-row { display: flex; gap: 6px; align-items: center; }
-    .witness-row input { width: 100%; min-width: 0; }
+    .tab-row { display: flex; gap: 10px; margin-bottom: 14px; }
+    .tab-btn { flex: 1; padding: 10px; font-weight: bold; background: #e2e8f0; color: #0f172a; border-radius: 8px; }
+    .tab-btn.active { background: #0369a1; color: #fff; }
+    .menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 8px; }
+    .menu-btn {
+      background: #fff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      border-left: 5px solid #0369a1;
+      border-radius: 8px;
+      padding: 16px;
+      text-align: left;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    .menu-btn:hover { background: #e0f2fe; border-color: #0369a1; }
+    .back-bar { margin-bottom: 12px; }
+    .back-btn { background: #334155; padding: 8px 14px; font-weight: bold; }
+    .field-label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #475569; font-weight: bold; }
+    .readonly-box { background: #f1f5f9; font-weight: bold; color: #0f172a; }
+    .search-wrap { position: relative; }
+    .search-row { display: flex; gap: 6px; align-items: center; }
+    .search-row input { width: 100%; min-width: 0; }
     .search-box { position: relative; margin-bottom: 12px; }
     .suggestions { position: relative; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; max-height: 220px; overflow-y: auto; margin-top: 4px; z-index: 20; }
-    .witness-wrap .suggestions { position: absolute; left: 0; right: 0; top: 100%; }
+    .search-wrap .suggestions { position: absolute; left: 0; right: 0; top: 100%; }
     .suggestion-item { padding: 8px 10px; cursor: pointer; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
     .suggestion-item:hover { background: #e0f2fe; }
     .suggestion-item:last-child { border-bottom: none; }
     .selected-badge { display: inline-block; background: #e0f2fe; color: #0369a1; padding: 4px 10px; border-radius: 999px; font-size: 13px; margin-bottom: 10px; font-weight: bold; }
+    .summary-strip { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 12px; margin-bottom: 12px; font-size: 14px; font-weight: 600; color: #0f172a; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: bold; }
+    .badge-paid { background: #dcfce7; color: #166534; }
+    .badge-pending { background: #fee2e2; color: #991b1b; }
+    .badge-partial { background: #fef3c7; color: #92400e; }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; background: #fff; }
-    th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; font-size: 14px; }
+    th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; font-size: 14px; white-space: nowrap; }
     th { background: #1e293b; color: #fff; }
-    .hidden { display: none; }
-    .msg { margin-top: 8px; font-size: 14px; color: #0369a1; }
+    .action-btns { display: flex; gap: 6px; }
+    .hidden { display: none !important; }
+    .msg { margin-top: 8px; font-size: 14px; color: #0369a1; font-weight: 500; }
   </style>
 </head>
 <body>
-  <h2>చిట్టీ మేనేజ్‌మెంట్ (Supabase)</h2>
+  <h2 class="brand-title">✨ ఓం జ్యోతి చిట్ ఫండ్ ✨</h2>
 
-  <!-- లాగిన్ కార్డ్ -->
   <div class="card" id="loginCard">
-    <h3>లాగిన్</h3>
-    <div class="controls">
-      <input type="email" id="emailInput" placeholder="Email" />
-      <input type="password" id="passwordInput" placeholder="Password" />
-      <button id="loginBtn">Login</button>
+    <div class="tab-row">
+      <button type="button" class="tab-btn active" id="userTabBtn">యూజర్ లాగిన్ (మొబైల్ నంబర్)</button>
+      <button type="button" class="tab-btn" id="adminTabBtn">అడ్మిన్ లాగిన్</button>
     </div>
-    <div class="msg" id="loginMsg"></div>
+
+    <div id="userLoginPane">
+      <h3>మెంబర్ లాగిన్</h3>
+      <div class="controls">
+        <input type="tel" id="userMobileInput" placeholder="రిజిస్టర్డ్ మొబైల్ నంబర్" />
+        <input type="password" id="userPasswordInput" placeholder="పాస్‌వర్డ్ (Default: Vvk@123)" />
+        <button id="userLoginBtn" class="success">యూజర్ లాగిన్</button>
+      </div>
+      <div class="msg" id="userLoginMsg"></div>
+    </div>
+
+    <div id="adminLoginPane" class="hidden">
+      <h3>అడ్మిన్ లాగిన్</h3>
+      <div class="controls">
+        <input type="email" id="emailInput" placeholder="Admin Email" />
+        <input type="password" id="passwordInput" placeholder="Admin Password" />
+        <button id="loginBtn">అడ్మిన్ లాగిన్</button>
+      </div>
+      <div class="msg" id="loginMsg"></div>
+    </div>
   </div>
 
-  <!-- లాగిన్ అయ్యాక కనిపించే సెక్షన్ -->
+  <div id="userSection" class="hidden">
+    <div class="controls">
+      <span id="userWelcomeText" style="font-weight:bold;"></span>
+      <button class="secondary" id="userLogoutBtn">Logout</button>
+    </div>
+
+    <div id="userMenuCard" class="card">
+      <h3>ఆప్షన్‌ను ఎంచుకోండి</h3>
+      <div class="menu-grid">
+        <button type="button" class="menu-btn user-menu-btn" data-target="userPersonalCard">1. నా వ్యక్తిగత వివరాలు (Personal Details)</button>
+        <button type="button" class="menu-btn user-menu-btn" data-target="userMonthlyListCard">2. Month Wise Chitti Details లిస్ట్</button>
+        <button type="button" class="menu-btn user-menu-btn" data-target="userSummaryCard">3. ప్రతి మెంబర్ మొత్తం కట్టిన పేమెంట్ సమ్మరీ</button>
+        <button type="button" class="menu-btn user-menu-btn" data-target="userChangePassCard">4. పాస్‌వర్డ్ మార్చుకోండి</button>
+      </div>
+    </div>
+
+    <div id="userBackBar" class="back-bar hidden">
+      <button type="button" class="back-btn" id="userBackToMenuBtn">← మెనూకు వెళ్లండి</button>
+    </div>
+
+    <div class="card user-panel hidden" id="userPersonalCard">
+      <h3>నా వ్యక్తిగత చిట్టీ వివరాలు (Personal Details)</h3>
+      <div id="userPersonalContent" class="profile-grid"></div>
+      <h4 style="margin-top: 20px; margin-bottom: 8px; color: #0f172a;">నా పేమెంట్ హిస్టరీ</h4>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Month No</th>
+              <th>Month / Year</th>
+              <th>పేమెంట్ తేదీ</th>
+              <th>కట్టిన అమౌంట్ (₹)</th>
+              <th>Status</th>
+              <th>Total No. of Months Paid</th>
+              <th>No. of Chitti Lifted</th>
+            </tr>
+          </thead>
+          <tbody id="userPersonalHistoryBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card user-panel hidden" id="userMonthlyListCard">
+      <h3>Month Wise Chitti Details లిస్ట్</h3>
+      <div class="controls">
+        <select id="uMdMonthFilter">
+          <option value="">అన్ని నెలలు (All Months)</option>
+        </select>
+        <input type="text" id="uMdSearchInput" placeholder="Lifted Name, Witness లేదా Sl.No సెర్చ్..." />
+        <button type="button" class="secondary" id="uMdClearBtn">క్లియర్</button>
+      </div>
+      <div class="msg" id="uMdListMsg"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Sl.No</th>
+              <th>Month/Year</th>
+              <th>Chitti Lifted Name</th>
+              <th>Witness</th>
+              <th>Total Amount (Auction)</th>
+              <th>Bid Amount</th>
+              <th>Net pay out to winner</th>
+            </tr>
+          </thead>
+          <tbody id="uMonthlyDetailBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card user-panel hidden" id="userSummaryCard">
+      <h3>ప్రతి మెంబర్ మొత్తం కట్టిన పేమెంట్ సమ్మరీ</h3>
+      <div class="controls">
+        <select id="uSummaryMonthFilter">
+          <option value="">అన్ని నెలలు (All Months)</option>
+        </select>
+        <select id="uSummaryStatusFilter">
+          <option value="">అన్ని స్టేటస్‌లు</option>
+          <option value="paid">Paid (కట్టారు)</option>
+          <option value="pending">Pending (పెండింగ్)</option>
+          <option value="partial">Partial</option>
+        </select>
+        <input type="text" id="uSummarySearchInput" placeholder="పేరు లేదా ఫోన్ నంబర్ సెర్చ్..." />
+        <button type="button" class="secondary" id="uSummaryClearBtn">క్లియర్</button>
+      </div>
+      <div id="uSummaryStrip" class="summary-strip hidden"></div>
+      <div class="msg" id="uSummaryMsg"></div>
+      <div class="table-wrap">
+        <table>
+          <thead id="uSummaryTableHead"></thead>
+          <tbody id="uSummaryTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card user-panel hidden" id="userChangePassCard">
+      <h3>పాస్‌వర్డ్ మార్చుకోండి</h3>
+      <form id="userChangePassForm" class="grid">
+        <input type="password" id="oldUserPass" placeholder="పాత పాస్‌వర్డ్ (Default: Vvk@123) *" required />
+        <input type="password" id="newUserPass" placeholder="కొత్త పాస్‌వర్డ్ *" required />
+        <input type="password" id="confirmUserPass" placeholder="కొత్త పాస్‌వర్డ్ మళ్లీ ఇవ్వండి *" required />
+        <button type="submit" class="success">పాస్‌వర్డ్ అప్‌డేట్ చేయండి</button>
+      </form>
+      <div class="msg" id="userChangePassMsg"></div>
+    </div>
+  </div>
+
   <div id="appSection" class="hidden">
     <div class="controls">
       <span id="userEmailText"></span>
       <button class="secondary" id="logoutBtn">Logout</button>
     </div>
 
-    <!-- చిట్టీ Lift అప్‌డేట్ ఫామ్ (పేరు సెర్చ్‌తో) -->
-    <div class="card" id="liftCard">
-      <h3>చిట్టీ Lift అప్‌డేట్ చేయండి</h3>
+    <div id="mainMenuCard" class="card">
+      <h3>అడ్మిన్ ఆప్షన్‌ను ఎంచుకోండి</h3>
+      <div class="menu-grid">
+        <button type="button" class="menu-btn admin-menu-btn" data-target="monthlyDetailCard">1. Month Wise Chitti Details — అప్‌డేట్ బాక్స్</button>
+        <button type="button" class="menu-btn admin-menu-btn" data-target="monthlyDetailListCard">2. Month Wise Chitti Details లిస్ట్</button>
+        <button type="button" class="menu-btn admin-menu-btn" data-target="bulkPaymentCard">3. అందరికీ బల్క్ పేమెంట్ అప్‌డేట్ (Nov-26 నుండి)</button>
+        <button type="button" class="menu-btn admin-menu-btn" data-target="liftCard">4. చిట్టీ Lift అప్‌డేట్ చేయండి</button>
+        <button type="button" class="menu-btn admin-menu-btn" data-target="paymentCard">5. నెలవారీ పేమెంట్ యాడ్ చేయండి (ఒక్కరికి)</button>
+        <button type="button" class="menu-btn admin-menu-btn" data-target="memberCard">6. కొత్త మెంబర్ యాడ్ / Cell Number అప్‌డేట్</button>
+        <button type="button" class="menu-btn admin-menu-btn" data-target="summaryCard">7. ప్రతి మెంబర్ మొత్తం కట్టిన పేమెంట్ సమ్మరీ</button>
+      </div>
+    </div>
 
+    <div id="backBar" class="back-bar hidden">
+      <button type="button" class="back-btn" id="backToMenuBtn">← అన్ని ఆప్షన్ల మెనూకు వెళ్లండి</button>
+    </div>
+
+    <div class="card section-panel hidden" id="monthlyDetailCard">
+      <h3>Month Wise Chitti Details — అప్‌డేట్ బాక్స్</h3>
+      <form id="monthlyDetailForm" class="grid">
+        <label class="field-label">Sl.No * (Auto)
+          <input type="number" id="md_sl_no" class="readonly-box" readonly required />
+        </label>
+        <label class="field-label">Month/Year * (ఒకే నెలలో 3-6 చిట్టీలకు ఇదే ఇవ్వండి)
+          <input type="text" id="md_month_year" placeholder="ఉదా: Nov-2026" value="Nov-2026" required />
+        </label>
+        <label class="field-label">Chitti amount
+          <input type="number" step="0.01" id="md_chitti_amount" placeholder="0" />
+        </label>
+        <label class="field-label">Last month leftover balance
+          <input type="number" step="0.01" id="md_leftover" placeholder="0" />
+        </label>
+        <label class="field-label">Intrest
+          <input type="number" step="0.01" id="md_interest" placeholder="0" />
+        </label>
+        <label class="field-label">Total Amount (Auto)
+          <input type="number" step="0.01" id="md_total_amount" class="readonly-box" placeholder="0" readonly />
+        </label>
+        <label class="field-label">Chitti Lifted Name
+          <div class="search-wrap">
+            <div class="search-row">
+              <input type="text" id="md_lifted_name" placeholder="మెంబర్ పేరు" autocomplete="off" />
+              <button type="button" class="mini-btn" id="mdLiftedSearchBtn" title="మెంబర్ సెర్చ్">🔍</button>
+            </div>
+            <div id="mdLiftedSuggestions" class="suggestions hidden"></div>
+          </div>
+        </label>
+        <label class="field-label">Witness
+          <div class="search-wrap">
+            <div class="search-row">
+              <input type="text" id="md_witness" placeholder="Witness పేరు" autocomplete="off" />
+              <button type="button" class="mini-btn" id="mdWitnessSearchBtn" title="Witness సెర్చ్">🔍</button>
+            </div>
+            <div id="mdWitnessSuggestions" class="suggestions hidden"></div>
+          </div>
+        </label>
+        <label class="field-label">Total Amount (Auction) — Fixed
+          <input type="number" step="0.01" id="md_total_auction" class="readonly-box" value="340000" readonly />
+        </label>
+        <label class="field-label">Bid Amount
+          <input type="number" step="0.01" id="md_bid_amount" placeholder="0" />
+        </label>
+        <label class="field-label">Net pay out to winner (Auto)
+          <input type="number" step="0.01" id="md_net_payout" class="readonly-box" placeholder="0" readonly />
+        </label>
+        <label class="field-label">Next chitti/month forword (Auto)
+          <input type="number" step="0.01" id="md_next_forward" class="readonly-box" placeholder="0" readonly />
+        </label>
+        <div class="controls" style="grid-column: 1 / -1; margin-bottom: 0; margin-top: 6px;">
+          <button type="submit" class="success">లిస్ట్‌లో సేవ్ / అప్‌డేట్ చేయండి</button>
+          <button type="button" class="secondary" id="mdResetBtn">క్లియర్ బాక్స్</button>
+        </div>
+      </form>
+      <div class="msg" id="monthlyDetailMsg"></div>
+    </div>
+
+    <div class="card section-panel hidden" id="monthlyDetailListCard">
+      <h3>Month Wise Chitti Details లిస్ట్</h3>
+      <div class="controls">
+        <select id="mdMonthFilter">
+          <option value="">అన్ని నెలలు (All Months)</option>
+        </select>
+        <input type="text" id="mdSearchInput" placeholder="Lifted Name, Witness లేదా Sl.No సెర్చ్..." />
+        <button type="button" id="mdRefreshBtn">రిఫ్రెష్</button>
+        <button type="button" class="secondary" id="mdClearBtn">క్లియర్</button>
+      </div>
+      <div id="mdMonthSummary" class="summary-strip hidden"></div>
+      <div class="msg" id="mdListMsg"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Sl.No</th>
+              <th>Month/Year</th>
+              <th>Chitti amount</th>
+              <th>Last month leftover balance</th>
+              <th>Intrest</th>
+              <th>Total Amount</th>
+              <th>Chitti Lifted Name</th>
+              <th>Witness</th>
+              <th>Total Amount (Auction)</th>
+              <th>Bid Amount</th>
+              <th>Net pay out to winner</th>
+              <th>Next chitti/month forword</th>
+              <th>Action (Edit / Delete)</th>
+            </tr>
+          </thead>
+          <tbody id="monthlyDetailBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card section-panel hidden" id="bulkPaymentCard">
+      <h3>అందరికీ బల్క్ పేమెంట్ అప్‌డేట్ (Nov-26 నుండి)</h3>
+      <form id="bulkPaymentForm" class="grid">
+        <input type="number" id="bulk_month_no" placeholder="Month No * (ఉదా: 1)" required value="1" />
+        <input type="date" id="bulk_date" value="2026-11-11" required />
+        <input type="number" step="0.01" id="bulk_amount" placeholder="అందరి అమౌంట్ (₹) *" required />
+        <select id="bulk_payment_mode">
+          <option value="cash">cash</option>
+          <option value="upi">upi</option>
+          <option value="bank">bank</option>
+        </select>
+        <select id="bulk_status">
+          <option value="paid">paid</option>
+          <option value="pending">pending</option>
+        </select>
+        <input type="text" id="bulk_notes" placeholder="Notes (ఉదా: Nov-2026)" value="Nov-2026" />
+        <button type="submit" class="success">అందరికీ సేవ్ చేయండి</button>
+      </form>
+      <div class="msg" id="bulkMsg"></div>
+    </div>
+
+    <div class="card section-panel hidden" id="liftCard">
+      <h3>చిట్టీ Lift అప్‌డేట్ చేయండి</h3>
       <div class="search-box">
         <div class="controls">
-          <input type="text" id="liftNameSearch" placeholder="మెంబర్ పేరు (EN/TE) లేదా ఫోన్ నంబర్ సెర్చ్ చేయండి..." style="flex: 1; min-width: 240px;" />
+          <input type="text" id="liftNameSearch" placeholder="మెంబర్ పేరు (EN/TE) లేదా ఫోన్ నంబర్ సెర్చ్..." style="flex: 1; min-width: 240px;" />
           <button type="button" class="secondary" id="liftSearchBtn">పేరు వెతకండి</button>
         </div>
         <div id="liftSuggestions" class="suggestions hidden"></div>
       </div>
-
       <div id="selectedMemberBadge" class="selected-badge hidden"></div>
-
       <form id="liftForm" class="grid">
         <input type="number" id="upd_sl_no" placeholder="Member Sl No *" required />
         <select id="upd_status">
@@ -74,72 +377,21 @@
           <option value="pending">pending</option>
         </select>
         <input type="number" id="upd_lifted_sl_no" placeholder="Lifted Sl No" />
-
-        <!-- Witness పక్కనే చిన్న సెర్చ్ ఆప్షన్ -->
-        <div class="witness-wrap">
-          <div class="witness-row">
+        <div class="search-wrap">
+          <div class="search-row">
             <input type="text" id="upd_witness" placeholder="Witness పేరు" autocomplete="off" />
             <button type="button" class="mini-btn" id="witnessSearchBtn" title="Witness పేరు సెర్చ్">🔍</button>
           </div>
           <div id="witnessSuggestions" class="suggestions hidden"></div>
         </div>
-
         <input type="date" id="upd_lifted_date" />
         <input type="number" step="0.01" id="upd_lifted_amount" placeholder="Lifted Amount" />
         <button type="submit">అప్‌డేట్ సేవ్ చేయండి</button>
+        <button type="button" class="secondary" id="liftClearBtn">క్లియర్</button>
       </form>
       <div class="msg" id="liftMsg"></div>
-    </div>
-
-    <!-- కొత్త మెంబర్ ఫామ్ -->
-    <div class="card">
-      <h3>కొత్త మెంబర్ యాడ్ చేయండి (chitti_members)</h3>
-      <form id="memberForm" class="grid">
-        <input type="number" id="sl_no" placeholder="Sl No *" required />
-        <input type="text" id="name_en" placeholder="Name (EN) *" required />
-        <input type="text" id="name_te" placeholder="పేరు (TE)" />
-        <input type="text" id="cell_number" placeholder="Cell Number" />
-        <select id="chitti_status">
-          <option value="pending">pending</option>
-          <option value="lifted">lifted</option>
-        </select>
-        <input type="number" id="lifted_sl_no" placeholder="Lifted Sl No" />
-        <input type="text" id="witness" placeholder="Witness" />
-        <input type="date" id="lifted_date" />
-        <input type="number" step="0.01" id="lifted_amount" placeholder="Lifted Amount" />
-        <button type="submit">మెంబర్ సేవ్ చేయండి</button>
-      </form>
-      <div class="msg" id="memberMsg"></div>
-    </div>
-
-    <!-- పేమెంట్ ఫామ్ -->
-    <div class="card">
-      <h3>నెలవారీ పేమెంట్ యాడ్ చేయండి (chitti_payments)</h3>
-      <form id="paymentForm" class="grid">
-        <input type="number" id="member_sl_no" placeholder="Member Sl No *" required />
-        <input type="number" id="month_no" placeholder="Month No *" required />
-        <input type="date" id="due_date" />
-        <input type="date" id="paid_date" />
-        <input type="number" step="0.01" id="amount_paid" placeholder="Amount Paid *" required />
-        <select id="payment_mode">
-          <option value="cash">cash</option>
-          <option value="upi">upi</option>
-          <option value="bank">bank</option>
-        </select>
-        <select id="pay_status">
-          <option value="paid">paid</option>
-          <option value="pending">pending</option>
-          <option value="partial">partial</option>
-        </select>
-        <input type="text" id="notes" placeholder="Notes" />
-        <button type="submit">పేమెంట్ సేవ్ చేయండి</button>
-      </form>
-      <div class="msg" id="paymentMsg"></div>
-    </div>
-
-    <!-- మెంబర్స్ లిస్ట్ (Fuzzy Search తో) -->
-    <div class="card">
-      <h3>మెంబర్స్ లిస్ట్</h3>
+      <hr style="margin: 18px 0; border: none; border-top: 1px solid #e2e8f0;" />
+      <h3>మెంబర్స్ లిస్ట్ (Edit నొక్కి అప్‌డేట్ చేయవచ్చు)</h3>
       <div class="controls">
         <input type="text" id="searchInput" placeholder="పేరు లేదా ఫోన్ నంబర్ సెర్చ్..." />
         <select id="statusFilter">
@@ -147,8 +399,8 @@
           <option value="pending">pending</option>
           <option value="lifted">lifted</option>
         </select>
-        <button id="refreshBtn">రిఫ్రెష్</button>
-        <button class="secondary" id="clearBtn">క్లియర్</button>
+        <button type="button" id="refreshBtn">రిఫ్రెష్</button>
+        <button type="button" class="secondary" id="clearBtn">క్లియర్</button>
       </div>
       <div class="msg" id="listMsg"></div>
       <div class="table-wrap">
@@ -171,6 +423,92 @@
         </table>
       </div>
     </div>
+
+    <div class="card section-panel hidden" id="paymentCard">
+      <h3>నెలవారీ పేమెంట్ యాడ్ చేయండి (ఒక్కరికి)</h3>
+      <div class="search-box">
+        <div class="controls">
+          <input type="text" id="payNameSearch" placeholder="పేరు (EN/TE) లేదా ఫోన్ నంబర్ సెర్చ్..." style="flex: 1; min-width: 240px;" />
+          <button type="button" class="secondary" id="paySearchBtn">పేరు వెతకండి</button>
+        </div>
+        <div id="paySuggestions" class="suggestions hidden"></div>
+      </div>
+      <div id="selectedPayBadge" class="selected-badge hidden"></div>
+      <form id="paymentForm" class="grid">
+        <input type="number" id="member_sl_no" placeholder="Member Sl No *" required />
+        <input type="number" id="month_no" placeholder="Month No (Auto: Nov-26 = 1)" title="Nov-2026 నుండి Auto Month No" value="1" required />
+        <input type="text" id="notes" class="readonly-box" placeholder="Month-Year (Auto)" value="Nov-2026" readonly />
+        <input type="number" step="0.01" id="amount_paid" placeholder="Amount Paid *" required />
+        <select id="payment_mode">
+          <option value="cash">cash</option>
+          <option value="upi">upi</option>
+          <option value="bank">bank</option>
+        </select>
+        <select id="pay_status">
+          <option value="paid">paid</option>
+          <option value="pending">pending</option>
+          <option value="partial">partial</option>
+        </select>
+        <button type="submit">పేమెంట్ సేవ్ / అప్‌డేట్</button>
+        <button type="button" class="secondary" id="payClearBtn">క్లియర్</button>
+      </form>
+      <div class="msg" id="paymentMsg"></div>
+    </div>
+
+    <div class="card section-panel hidden" id="memberCard">
+      <h3>కొత్త మెంబర్ యాడ్ / Cell Number అప్‌డేట్ (chitti_members)</h3>
+      <div class="search-box">
+        <div class="controls">
+          <input type="text" id="memberEditSearch" placeholder="పాత మెంబర్ పేరు (EN/TE) లేదా ఫోన్ నంబర్ సెర్చ్..." style="flex: 1; min-width: 240px;" />
+          <button type="button" class="secondary" id="memberEditSearchBtn">పేరు వెతకండి</button>
+        </div>
+        <div id="memberEditSuggestions" class="suggestions hidden"></div>
+      </div>
+      <div id="selectedEditMemberBadge" class="selected-badge hidden"></div>
+      <form id="memberForm" class="grid">
+        <input type="number" id="sl_no" placeholder="Sl No *" required />
+        <input type="text" id="name_en" placeholder="Name (EN) *" required />
+        <input type="text" id="name_te" placeholder="పేరు (TE)" />
+        <input type="text" id="cell_number" placeholder="Cell Number" />
+        <select id="chitti_status">
+          <option value="pending">pending</option>
+          <option value="lifted">lifted</option>
+        </select>
+        <input type="number" id="lifted_sl_no" placeholder="Lifted Sl No" />
+        <input type="text" id="witness" placeholder="Witness" />
+        <input type="date" id="lifted_date" />
+        <input type="number" step="0.01" id="lifted_amount" placeholder="Lifted Amount" />
+        <button type="submit" class="success">సేవ్ / అప్‌డేట్ చేయండి</button>
+        <button type="button" class="secondary" id="memberClearBtn">క్లియర్</button>
+      </form>
+      <div class="msg" id="memberMsg"></div>
+    </div>
+
+    <div class="card section-panel hidden" id="summaryCard">
+      <h3>ప్రతి మెంబర్ మొత్తం కట్టిన పేమెంట్ సమ్మరీ</h3>
+      <div class="controls">
+        <select id="summaryMonthFilter">
+          <option value="">అన్ని నెలలు (All Months)</option>
+        </select>
+        <select id="summaryStatusFilter">
+          <option value="">అన్ని స్టేటస్‌లు</option>
+          <option value="paid">Paid (కట్టారు)</option>
+          <option value="pending">Pending (పెండింగ్)</option>
+          <option value="partial">Partial</option>
+        </select>
+        <input type="text" id="summarySearchInput" placeholder="పేరు లేదా ఫోన్ నంబర్ సెర్చ్..." />
+        <button type="button" id="summaryRefreshBtn">సమ్మరీ రిఫ్రెష్</button>
+        <button type="button" class="secondary" id="summaryClearBtn">క్లియర్</button>
+      </div>
+      <div id="summaryStrip" class="summary-strip hidden"></div>
+      <div class="msg" id="summaryMsg"></div>
+      <div class="table-wrap">
+        <table>
+          <thead id="summaryTableHead"></thead>
+          <tbody id="summaryTableBody"></tbody>
+        </table>
+      </div>
+    </div>
   </div>
 
   <script type="module">
@@ -178,24 +516,687 @@
 
     const SUPABASE_URL = 'https://gqsdpblhqognbtxirxfe.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_2He-c5LYrqbrovA2JHRO1A_5-CWpgR9';
+    const FIXED_AUCTION_AMOUNT = 340000;
+    const CHITTI_START_MONTH_INDEX = 2026 * 12 + 10; // Nov-2026 = Month 1
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const loginCard = document.getElementById('loginCard');
-    const appSection = document.getElementById('appSection');
+    const userTabBtn = document.getElementById('userTabBtn');
+    const adminTabBtn = document.getElementById('adminTabBtn');
+    const userLoginPane = document.getElementById('userLoginPane');
+    const adminLoginPane = document.getElementById('adminLoginPane');
+    const userLoginMsg = document.getElementById('userLoginMsg');
     const loginMsg = document.getElementById('loginMsg');
+
+    const userSection = document.getElementById('userSection');
+    const userMenuCard = document.getElementById('userMenuCard');
+    const userBackBar = document.getElementById('userBackBar');
+    const userWelcomeText = document.getElementById('userWelcomeText');
+
+    const appSection = document.getElementById('appSection');
+    const mainMenuCard = document.getElementById('mainMenuCard');
+    const backBar = document.getElementById('backBar');
     const userEmailText = document.getElementById('userEmailText');
+
+    let allMonthlyDetails = [], cachedMembers = [], cachedPayments = [];
+    let uMonthlyDetails = [], uMembers = [], uPayments = [];
+    let currentUserMobile = '';
+    let currentUserMember = null;
+
+    userTabBtn.addEventListener('click', () => {
+      userTabBtn.classList.add('active');
+      adminTabBtn.classList.remove('active');
+      userLoginPane.classList.remove('hidden');
+      adminLoginPane.classList.add('hidden');
+    });
+    adminTabBtn.addEventListener('click', () => {
+      adminTabBtn.classList.add('active');
+      userTabBtn.classList.remove('active');
+      adminLoginPane.classList.remove('hidden');
+      userLoginPane.classList.add('hidden');
+    });
+
+    function showUserSection(targetId) {
+      userMenuCard.classList.add('hidden');
+      userBackBar.classList.remove('hidden');
+      document.querySelectorAll('.user-panel').forEach(el => el.classList.add('hidden'));
+      document.getElementById(targetId)?.classList.remove('hidden');
+    }
+    function showUserMenu() {
+      document.querySelectorAll('.user-panel').forEach(el => el.classList.add('hidden'));
+      userBackBar.classList.add('hidden');
+      userMenuCard.classList.remove('hidden');
+    }
+    document.querySelectorAll('.user-menu-btn').forEach(b => b.addEventListener('click', () => showUserSection(b.dataset.target)));
+    document.getElementById('userBackToMenuBtn').addEventListener('click', showUserMenu);
+
+    function showSection(targetId) {
+      mainMenuCard.classList.add('hidden');
+      backBar.classList.remove('hidden');
+      document.querySelectorAll('.section-panel').forEach(el => el.classList.add('hidden'));
+      const t = document.getElementById(targetId);
+      if (t) { t.classList.remove('hidden'); t.scrollIntoView({ behavior: 'smooth' }); }
+    }
+    function showMainMenu() {
+      document.querySelectorAll('.section-panel').forEach(el => el.classList.add('hidden'));
+      backBar.classList.add('hidden');
+      mainMenuCard.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    document.querySelectorAll('.admin-menu-btn').forEach(b => b.addEventListener('click', () => showSection(b.dataset.target)));
+    document.getElementById('backToMenuBtn').addEventListener('click', showMainMenu);
+
+    function numOrZero(id) {
+      const v = document.getElementById(id).value;
+      return v === '' ? 0 : Number(v);
+    }
+    function formatMonthYearFromDate(dateStr) {
+      if (!dateStr) return '';
+      const d = new Date(dateStr + 'T00:00:00');
+      if (isNaN(d.getTime())) return '';
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      return `${months[d.getMonth()]}-${d.getFullYear()}`;
+    }
+    function getMonthYearFromMonthNo(monthNo) {
+      const mNo = Math.max(1, Number(monthNo) || 1);
+      const totalMonths = CHITTI_START_MONTH_INDEX + (mNo - 1);
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      return `${months[totalMonths % 12]}-${Math.floor(totalMonths / 12)}`;
+    }
+    function getPaymentMonthLabel(p) {
+      if (p.notes && /^[A-Za-z]{3}-\d{4}$/.test(p.notes.trim())) return p.notes.trim();
+      return formatMonthYearFromDate(p.paid_date || p.due_date) || (p.month_no ? getMonthYearFromMonthNo(p.month_no) : '');
+    }
+    function getMonthNoFromLabel(label) {
+      const m = (label || '').trim().match(/^([A-Za-z]{3})-(\d{4})$/);
+      const map = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
+      if (!m || map[m[1]] === undefined) return 1;
+      return Math.max(1, (Number(m[2]) * 12 + map[m[1]]) - CHITTI_START_MONTH_INDEX + 1);
+    }
+    function getAutoDateFromMonthNo(monthNo) {
+      const mNo = Math.max(1, Number(monthNo) || 1);
+      if (mNo === 1) return '2026-11-11';
+      if (mNo === 2) return '2026-12-10';
+      const totalMonths = CHITTI_START_MONTH_INDEX + (mNo - 1);
+      return `${Math.floor(totalMonths / 12)}-${String((totalMonths % 12) + 1).padStart(2, '0')}-10`;
+    }
+
+    document.getElementById('userLoginBtn').addEventListener('click', async () => {
+      const mobile = document.getElementById('userMobileInput').value.trim();
+      const password = document.getElementById('userPasswordInput').value;
+      if (!mobile || !password) {
+        userLoginMsg.textContent = 'దయచేసి మొబైల్ నంబర్ మరియు పాస్‌వర్డ్ నమోదు చేయండి.';
+        return;
+      }
+      userLoginMsg.textContent = 'చెక్ చేస్తున్నాం...';
+      const { data, error } = await supabase.rpc('user_login_and_get_data', {
+        p_mobile: mobile,
+        p_password: password
+      });
+      if (error || !data) {
+        userLoginMsg.textContent = 'లాగిన్ ఎర్రర్: ' + (error?.message || 'వివరాలు తప్పుగా ఉన్నాయి');
+        return;
+      }
+      userLoginMsg.textContent = '';
+      currentUserMobile = mobile;
+      currentUserMember = data.member;
+      uMonthlyDetails = data.monthly_details || [];
+      uMembers = data.members || [];
+      uPayments = data.payments || [];
+      const m = data.member;
+      userWelcomeText.textContent = `స్వాగతం: ${m.name_en || ''} ${m.name_te ? '(' + m.name_te + ')' : ''} — Sl No: ${m.sl_no}`;
+
+      loginCard.classList.add('hidden');
+      appSection.classList.add('hidden');
+      userSection.classList.remove('hidden');
+      showUserMenu();
+      renderUserPersonalDetails();
+      populateUserDropdowns();
+      renderUserMonthlyDetails();
+      renderUserSummaryTable();
+    });
+    document.getElementById('userPasswordInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('userLoginBtn').click(); });
+    document.getElementById('userLogoutBtn').addEventListener('click', () => {
+      currentUserMobile = '';
+      currentUserMember = null;
+      userSection.classList.add('hidden');
+      loginCard.classList.remove('hidden');
+      document.getElementById('userPasswordInput').value = '';
+      document.getElementById('userChangePassMsg').textContent = '';
+    });
+
+    function renderUserPersonalDetails() {
+      const container = document.getElementById('userPersonalContent');
+      const histHead = document.querySelector('#userPersonalCard table thead tr');
+      const histBody = document.getElementById('userPersonalHistoryBody');
+      if (!currentUserMember) return;
+      const m = currentUserMember;
+
+      const DEFAULT_DUE_AMOUNT = 5000;
+
+      const myPayments = uPayments
+        .filter(p => Number(p.member_sl_no) === Number(m.sl_no))
+        .sort((a, b) => (Number(a.month_no) || 0) - (Number(b.month_no) || 0));
+
+      let paidMonthsCount = 0;
+      let totalPaidAmount = 0;
+      let lastPaidDate = '-';
+      let maxMonthNo = 0;
+      let pendingDueSum = 0;
+
+      myPayments.forEach(p => {
+        const st = (p.status || 'paid').toLowerCase();
+        if (st === 'paid' || st === 'partial') {
+          paidMonthsCount++;
+        } else if (st === 'pending') {
+          pendingDueSum += Number(p.amount_paid || 0);
+        }
+        totalPaidAmount += Number(p.amount_paid || 0);
+        const d = p.paid_date || p.due_date;
+        if (d && (lastPaidDate === '-' || d > lastPaidDate)) lastPaidDate = d;
+        const mNo = Number(p.month_no) || 0;
+        if (mNo > maxMonthNo) maxMonthNo = mNo;
+      });
+
+      const nextMonthNo = maxMonthNo + 1;
+      const nextPaymentMonthYear = getMonthYearFromMonthNo(nextMonthNo);
+      const dueAmount = pendingDueSum > 0 ? pendingDueSum : DEFAULT_DUE_AMOUNT;
+
+      const nameEn = (m.name_en || '').trim().toLowerCase();
+      const nameTe = (m.name_te || '').trim().toLowerCase();
+      const liftRecords = uMonthlyDetails.filter(d => {
+        const ln = (d.chitti_lifted_name || '').trim().toLowerCase();
+        return ln && ((nameEn && ln.includes(nameEn)) || (nameTe && ln.includes(nameTe)));
+      });
+      const liftRecord = liftRecords[0] || null;
+      const liftedMonthYear = liftRecord?.month_year || '-';
+      const liftedCount = liftRecords.length;
+
+      const auctionAmount = liftRecord ? Number(liftRecord.total_amount_auction || FIXED_AUCTION_AMOUNT) : FIXED_AUCTION_AMOUNT;
+      const bidAmount = liftRecord ? Number(liftRecord.bid_amount || 0) : 0;
+      const netPayout = liftRecord ? Number(liftRecord.net_payout_to_winner || 0) : 0;
+      const isLifted = (m.chitti_status || '').toLowerCase() === 'lifted' || liftRecords.length > 0;
+
+      container.innerHTML = `
+        <div class="stat-box ${isLifted ? 'highlight' : ''}">
+          <div class="stat-label">Chitti Status</div>
+          <div class="stat-value">${isLifted ? 'Lifted (ఎత్తుకున్నారు)' : 'Pending (ఇంకా ఎత్తుకోలేదు)'}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Chitti Lifted Month / Year</div>
+          <div class="stat-value">${liftedMonthYear}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">కట్టిన నెలలు</div>
+          <div class="stat-value">${paidMonthsCount} నెలలు</div>
+        </div>
+        <div class="stat-box highlight">
+          <div class="stat-label">మొత్తం కట్టినది (₹)</div>
+          <div class="stat-value">₹${totalPaidAmount.toLocaleString('en-IN')}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">చివరి పేమెంట్ తేదీ</div>
+          <div class="stat-value">${lastPaidDate}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Next Payment Month / Year</div>
+          <div class="stat-value">${nextPaymentMonthYear}</div>
+        </div>
+        <div class="stat-box warn">
+          <div class="stat-label">Due Amount (₹)</div>
+          <div class="stat-value">₹${dueAmount.toLocaleString('en-IN')}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Total Amount (Auction)</div>
+          <div class="stat-value">₹${auctionAmount.toLocaleString('en-IN')}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Bid Amount</div>
+          <div class="stat-value">${liftRecord ? '₹' + bidAmount.toLocaleString('en-IN') : '-'}</div>
+        </div>
+        <div class="stat-box ${liftRecord ? 'highlight' : ''}">
+          <div class="stat-label">Net Pay Out to Winner</div>
+          <div class="stat-value">${liftRecord ? '₹' + netPayout.toLocaleString('en-IN') : '-'}</div>
+        </div>
+      `;
+
+      if (histHead) {
+        histHead.innerHTML = `
+          <th>Month No</th>
+          <th>Month / Year</th>
+          <th>పేమెంట్ తేదీ</th>
+          <th>కట్టిన అమౌంట్ (₹)</th>
+          <th>Status</th>
+          <th>Total No. of Months Paid</th>
+          <th>No. of Chitti Lifted</th>
+        `;
+      }
+
+      histBody.innerHTML = '';
+      if (myPayments.length === 0) {
+        histBody.innerHTML = `<tr><td colspan="7" style="text-align:center;">పేమెంట్ రికార్డులు ఇంకా లేవు.</td></tr>`;
+      } else {
+        myPayments.forEach(p => {
+          const st = (p.status || 'paid').toLowerCase();
+          const badgeClass = st === 'paid' ? 'badge-paid' : (st === 'partial' ? 'badge-partial' : 'badge-pending');
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${p.month_no ?? '-'}</td>
+            <td>${getPaymentMonthLabel(p) || '-'}</td>
+            <td>${p.paid_date || p.due_date || '-'}</td>
+            <td><strong>₹${Number(p.amount_paid || 0).toLocaleString('en-IN')}</strong></td>
+            <td><span class="badge ${badgeClass}">${st}</span></td>
+            <td>${paidMonthsCount}</td>
+            <td>${liftedCount}</td>
+          `;
+          histBody.appendChild(tr);
+        });
+      }
+    }
+
+    document.getElementById('userChangePassForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('userChangePassMsg');
+      const oldPass = document.getElementById('oldUserPass').value;
+      const newPass = document.getElementById('newUserPass').value;
+      const confirmPass = document.getElementById('confirmUserPass').value;
+
+      if (newPass !== confirmPass) {
+        msg.textContent = 'కొత్త పాస్‌వర్డ్ మరియు కన్ఫర్మ్ పాస్‌వర్డ్ ఒకేలా లేవు!';
+        return;
+      }
+
+      msg.textContent = 'పాస్‌వర్డ్ అప్‌డేట్ అవుతోంది...';
+      const { data, error } = await supabase.rpc('change_user_password', {
+        p_mobile: currentUserMobile,
+        p_old_password: oldPass,
+        p_new_password: newPass
+      });
+
+      if (error) {
+        msg.textContent = 'ఎర్రర్: ' + error.message;
+        return;
+      }
+
+      msg.textContent = data || 'పాస్‌వర్డ్ విజయవంతంగా మార్చబడింది!';
+      e.target.reset();
+    });
+
+    function populateUserDropdowns() {
+      const mdSel = document.getElementById('uMdMonthFilter');
+      const months = [...new Set(uMonthlyDetails.map(r => (r.month_year || '').trim()).filter(Boolean))];
+      mdSel.innerHTML = `<option value="">అన్ని నెలలు (All Months)</option>` + months.map(m => `<option value="${m}">${m}</option>`).join('');
+
+      const sumSel = document.getElementById('uSummaryMonthFilter');
+      const sSet = new Set();
+      uPayments.forEach(p => { const l = getPaymentMonthLabel(p); if (l) sSet.add(l); });
+      uMonthlyDetails.forEach(d => { if (d.month_year) sSet.add(d.month_year.trim()); });
+      sumSel.innerHTML = `<option value="">అన్ని నెలలు (All Months)</option>` + [...sSet].map(m => `<option value="${m}">${m}</option>`).join('');
+    }
+
+    function renderUserMonthlyDetails() {
+      const mSel = document.getElementById('uMdMonthFilter').value;
+      const q = document.getElementById('uMdSearchInput').value.trim().toLowerCase();
+      const body = document.getElementById('uMonthlyDetailBody');
+      body.innerHTML = '';
+      const rows = uMonthlyDetails.filter(r => {
+        const mOk = !mSel || (r.month_year || '').trim() === mSel;
+        const qOk = !q || String(r.sl_no ?? '').includes(q) || (r.month_year || '').toLowerCase().includes(q) || (r.chitti_lifted_name || '').toLowerCase().includes(q) || (r.witness || '').toLowerCase().includes(q);
+        return mOk && qOk;
+      });
+      document.getElementById('uMdListMsg').textContent = `మొత్తం రికార్డులు: ${rows.length}`;
+      rows.forEach(r => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${r.sl_no ?? ''}</td>
+          <td>${r.month_year ?? ''}</td>
+          <td>${r.chitti_lifted_name ?? ''}</td>
+          <td>${r.witness ?? ''}</td>
+          <td>${r.total_amount_auction ?? FIXED_AUCTION_AMOUNT}</td>
+          <td>${r.bid_amount ?? 0}</td>
+          <td><strong>${r.net_payout_to_winner ?? 0}</strong></td>
+        `;
+        body.appendChild(tr);
+      });
+    }
+    document.getElementById('uMdMonthFilter').addEventListener('change', renderUserMonthlyDetails);
+    document.getElementById('uMdSearchInput').addEventListener('input', renderUserMonthlyDetails);
+    document.getElementById('uMdClearBtn').addEventListener('click', () => {
+      document.getElementById('uMdMonthFilter').value = '';
+      document.getElementById('uMdSearchInput').value = '';
+      renderUserMonthlyDetails();
+    });
+
+    function renderUserSummaryTable() {
+      const selectedMonth = document.getElementById('uSummaryMonthFilter').value;
+      const statusSel = document.getElementById('uSummaryStatusFilter').value;
+      const q = document.getElementById('uSummarySearchInput').value.trim().toLowerCase();
+      const head = document.getElementById('uSummaryTableHead');
+      const body = document.getElementById('uSummaryTableBody');
+      const strip = document.getElementById('uSummaryStrip');
+      const msg = document.getElementById('uSummaryMsg');
+      body.innerHTML = '';
+
+      const filtered = uMembers.filter(m => !q || (m.name_en || '').toLowerCase().includes(q) || (m.name_te || '').toLowerCase().includes(q) || (m.cell_number || '').includes(q) || String(m.sl_no ?? '').includes(q));
+
+      if (selectedMonth) {
+        head.innerHTML = `<tr><th>Sl No</th><th>Name (EN)</th><th>పేరు (TE)</th><th>Cell</th><th>${selectedMonth} స్టేటస్</th><th>కట్టిన అమౌంట్ (₹)</th><th>పేమెంట్ తేదీ</th></tr>`;
+        let paid = 0, pending = 0, partial = 0, total = 0, count = 0;
+        filtered.forEach(m => {
+          const rec = uPayments.find(p => p.member_sl_no === m.sl_no && getPaymentMonthLabel(p) === selectedMonth);
+          const st = rec ? (rec.status || 'paid').toLowerCase() : 'pending';
+          if (statusSel && st !== statusSel) return;
+          count++;
+          const amt = rec ? Number(rec.amount_paid || 0) : 0;
+          total += amt;
+          if (st === 'paid') paid++; else if (st === 'partial') partial++; else pending++;
+          const badgeClass = st === 'paid' ? 'badge-paid' : (st === 'partial' ? 'badge-partial' : 'badge-pending');
+          const badgeText = st === 'paid' ? 'Paid (కట్టారు)' : (st === 'partial' ? 'Partial' : 'Pending (పెండింగ్)');
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td>${m.sl_no ?? ''}</td><td>${m.name_en ?? ''}</td><td>${m.name_te ?? ''}</td><td>${m.cell_number ?? ''}</td><td><span class="badge ${badgeClass}">${badgeText}</span></td><td><strong>₹${amt.toLocaleString('en-IN')}</strong></td><td>${rec ? (rec.paid_date || rec.due_date || '-') : '-'}</td>`;
+          body.appendChild(tr);
+        });
+        strip.textContent = `${selectedMonth} స్టేటస్ — Paid: ${paid} | Pending: ${pending} | Partial: ${partial} | మొత్తం: ₹${total.toLocaleString('en-IN')}`;
+        strip.classList.remove('hidden');
+        msg.textContent = `చూపిస్తున్న మెంబర్లు: ${count}`;
+      } else {
+        head.innerHTML = `<tr><th>Sl No</th><th>Name (EN)</th><th>పేరు (TE)</th><th>Chitti Status</th><th>కట్టిన నెలలు</th><th>మొత్తం కట్టినది (₹)</th><th>చివరి పేమెంట్ తేదీ</th></tr>`;
+        const payMap = {};
+        uPayments.forEach(p => {
+          if (!payMap[p.member_sl_no]) payMap[p.member_sl_no] = { count: 0, total: 0, lastDate: null };
+          const st = (p.status || 'paid').toLowerCase();
+          if (st === 'paid' || st === 'partial') payMap[p.member_sl_no].count++;
+          payMap[p.member_sl_no].total += Number(p.amount_paid || 0);
+          const d = p.paid_date || p.due_date;
+          if (d && (!payMap[p.member_sl_no].lastDate || d > payMap[p.member_sl_no].lastDate)) payMap[p.member_sl_no].lastDate = d;
+        });
+        let grandTotal = 0;
+        filtered.forEach(m => {
+          const info = payMap[m.sl_no] || { count: 0, total: 0, lastDate: null };
+          grandTotal += info.total;
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td>${m.sl_no ?? ''}</td><td>${m.name_en ?? ''}</td><td>${m.name_te ?? ''}</td><td>${m.chitti_status ?? ''}</td><td>${info.count}</td><td><strong>₹${info.total.toLocaleString('en-IN')}</strong></td><td>${info.lastDate ?? '-'}</td>`;
+          body.appendChild(tr);
+        });
+        strip.classList.add('hidden');
+        msg.textContent = `మొత్తం మెంబర్లు: ${filtered.length} | మొత్తం వసూలైన అమౌంట్: ₹${grandTotal.toLocaleString('en-IN')}`;
+      }
+    }
+    document.getElementById('uSummaryMonthFilter').addEventListener('change', renderUserSummaryTable);
+    document.getElementById('uSummaryStatusFilter').addEventListener('change', renderUserSummaryTable);
+    document.getElementById('uSummarySearchInput').addEventListener('input', renderUserSummaryTable);
+    document.getElementById('uSummaryClearBtn').addEventListener('click', () => {
+      document.getElementById('uSummaryMonthFilter').value = '';
+      document.getElementById('uSummaryStatusFilter').value = '';
+      document.getElementById('uSummarySearchInput').value = '';
+      renderUserSummaryTable();
+    });
+
     const searchInput = document.getElementById('searchInput');
     const statusFilter = document.getElementById('statusFilter');
+    const summarySearchInput = document.getElementById('summarySearchInput');
+    const summaryMonthFilter = document.getElementById('summaryMonthFilter');
+    const summaryStatusFilter = document.getElementById('summaryStatusFilter');
+    const summaryStrip = document.getElementById('summaryStrip');
+    const mdSearchInput = document.getElementById('mdSearchInput');
+    const mdMonthFilter = document.getElementById('mdMonthFilter');
+    const mdMonthSummary = document.getElementById('mdMonthSummary');
 
     const liftNameSearch = document.getElementById('liftNameSearch');
     const liftSuggestions = document.getElementById('liftSuggestions');
     const selectedMemberBadge = document.getElementById('selectedMemberBadge');
-
     const witnessInput = document.getElementById('upd_witness');
     const witnessSuggestions = document.getElementById('witnessSuggestions');
+    const payNameSearch = document.getElementById('payNameSearch');
+    const paySuggestions = document.getElementById('paySuggestions');
+    const selectedPayBadge = document.getElementById('selectedPayBadge');
+    const mdLiftedInput = document.getElementById('md_lifted_name');
+    const mdLiftedSuggestions = document.getElementById('mdLiftedSuggestions');
+    const mdWitnessInput = document.getElementById('md_witness');
+    const mdWitnessSuggestions = document.getElementById('mdWitnessSuggestions');
 
-    let liftSearchTimer = null;
-    let witnessSearchTimer = null;
+    const memberEditSearch = document.getElementById('memberEditSearch');
+    const memberEditSuggestions = document.getElementById('memberEditSuggestions');
+    const selectedEditMemberBadge = document.getElementById('selectedEditMemberBadge');
+
+    let liftSearchTimer = null, witnessSearchTimer = null, paySearchTimer = null, mdLiftedTimer = null, mdWitnessTimer = null, memberEditTimer = null;
+
+    function updateAutoMonthNoForMember(memberSlNo) {
+      let nextMonth = 1;
+      if (memberSlNo) {
+        const memberPays = cachedPayments.filter(p => Number(p.member_sl_no) === Number(memberSlNo));
+        if (memberPays.length > 0) nextMonth = Math.max(...memberPays.map(p => Number(p.month_no) || 0)) + 1;
+      }
+      document.getElementById('month_no').value = nextMonth;
+      document.getElementById('notes').value = getMonthYearFromMonthNo(nextMonth);
+    }
+
+    function setNextMonthlySlNo() {
+      const next = allMonthlyDetails.length === 0 ? 1 : Math.max(...allMonthlyDetails.map(r => Number(r.sl_no) || 0)) + 1;
+      document.getElementById('md_sl_no').value = next;
+    }
+
+    function syncTotals() {
+      const totalAmount = numOrZero('md_chitti_amount') + numOrZero('md_leftover') + numOrZero('md_interest');
+      document.getElementById('md_total_amount').value = totalAmount.toFixed(2);
+      document.getElementById('md_total_auction').value = FIXED_AUCTION_AMOUNT;
+      const netPayout = FIXED_AUCTION_AMOUNT - numOrZero('md_bid_amount');
+      document.getElementById('md_net_payout').value = netPayout.toFixed(2);
+      document.getElementById('md_next_forward').value = (totalAmount - netPayout).toFixed(2);
+    }
+    ['md_chitti_amount', 'md_leftover', 'md_interest', 'md_bid_amount'].forEach(id => document.getElementById(id).addEventListener('input', syncTotals));
+
+    function fillMonthlyDetailForm(row) {
+      document.getElementById('md_sl_no').value = row.sl_no ?? '';
+      document.getElementById('md_month_year').value = row.month_year ?? 'Nov-2026';
+      document.getElementById('md_chitti_amount').value = row.chitti_amount ?? 0;
+      document.getElementById('md_leftover').value = row.last_month_leftover_balance ?? 0;
+      document.getElementById('md_interest').value = row.interest ?? 0;
+      mdLiftedInput.value = row.chitti_lifted_name ?? '';
+      mdWitnessInput.value = row.witness ?? '';
+      document.getElementById('md_bid_amount').value = row.bid_amount ?? 0;
+      syncTotals();
+      document.getElementById('monthlyDetailMsg').textContent = `Sl.No ${row.sl_no} (${row.month_year}) ఎడిట్ కోసం లోడ్ అయింది.`;
+      showSection('monthlyDetailCard');
+    }
+
+    function resetMonthlyDetailForm(keepMonth) {
+      const currentMonth = keepMonth || document.getElementById('md_month_year').value || 'Nov-2026';
+      document.getElementById('monthlyDetailForm').reset();
+      document.getElementById('md_month_year').value = currentMonth;
+      document.getElementById('md_total_auction').value = FIXED_AUCTION_AMOUNT;
+      setNextMonthlySlNo();
+    }
+
+    document.getElementById('monthlyDetailForm').addEventListener('submit', async (e) => {
+      e.preventDefault(); syncTotals();
+      const msg = document.getElementById('monthlyDetailMsg');
+      const payload = {
+        sl_no: Number(document.getElementById('md_sl_no').value),
+        month_year: document.getElementById('md_month_year').value.trim(),
+        chitti_amount: numOrZero('md_chitti_amount'),
+        last_month_leftover_balance: numOrZero('md_leftover'),
+        interest: numOrZero('md_interest'),
+        total_amount: numOrZero('md_total_amount'),
+        chitti_lifted_name: mdLiftedInput.value.trim() || null,
+        witness: mdWitnessInput.value.trim() || null,
+        total_amount_auction: FIXED_AUCTION_AMOUNT,
+        bid_amount: numOrZero('md_bid_amount'),
+        net_payout_to_winner: numOrZero('md_net_payout'),
+        next_chitti_month_forward: numOrZero('md_next_forward')
+      };
+      const { error } = await supabase.from('chitti_monthly_details').upsert(payload, { onConflict: 'sl_no' });
+      if (error) { msg.textContent = 'ఎర్రర్: ' + error.message; return; }
+      msg.textContent = `Sl.No ${payload.sl_no} (${payload.month_year}) సేవ్ / అప్‌డేట్ అయ్యింది!`;
+      resetMonthlyDetailForm(payload.month_year);
+      loadMonthlyDetails(payload.month_year);
+    });
+    document.getElementById('mdResetBtn').addEventListener('click', () => { resetMonthlyDetailForm(); document.getElementById('monthlyDetailMsg').textContent = ''; });
+
+    function populateMonthDropdown(data, preserveMonth) {
+      const selected = preserveMonth !== undefined ? preserveMonth : mdMonthFilter.value;
+      const uniqueMonths = [...new Set((data || []).map(r => (r.month_year || '').trim()).filter(Boolean))];
+      mdMonthFilter.innerHTML = `<option value="">అన్ని నెలలు (All Months)</option>` + uniqueMonths.map(m => `<option value="${m}">${m}</option>`).join('');
+      if (selected && uniqueMonths.includes(selected)) mdMonthFilter.value = selected;
+    }
+
+    function renderMonthlyDetailsTable() {
+      const msg = document.getElementById('mdListMsg');
+      const body = document.getElementById('monthlyDetailBody');
+      const selectedMonth = mdMonthFilter.value;
+      const q = mdSearchInput.value.trim().toLowerCase();
+      body.innerHTML = '';
+      const rows = allMonthlyDetails.filter(r => (!selectedMonth || (r.month_year || '').trim() === selectedMonth) && (!q || String(r.sl_no ?? '').includes(q) || (r.month_year || '').toLowerCase().includes(q) || (r.chitti_lifted_name || '').toLowerCase().includes(q) || (r.witness || '').toLowerCase().includes(q)));
+      if (selectedMonth && rows.length > 0) {
+        const totalBid = rows.reduce((s, r) => s + Number(r.bid_amount || 0), 0);
+        const totalPayout = rows.reduce((s, r) => s + Number(r.net_payout_to_winner || 0), 0);
+        mdMonthSummary.textContent = `${selectedMonth} సమ్మరీ — మొత్తం చిట్టీలు: ${rows.length} | మొత్తం Bid: ₹${totalBid.toLocaleString('en-IN')} | మొత్తం Net Payout: ₹${totalPayout.toLocaleString('en-IN')}`;
+        mdMonthSummary.classList.remove('hidden');
+      } else { mdMonthSummary.classList.add('hidden'); }
+      msg.textContent = `మొత్తం రికార్డులు: ${rows.length}`;
+      rows.forEach(r => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${r.sl_no ?? ''}</td><td>${r.month_year ?? ''}</td><td>${r.chitti_amount ?? 0}</td><td>${r.last_month_leftover_balance ?? 0}</td><td>${r.interest ?? 0}</td><td>${r.total_amount ?? 0}</td><td>${r.chitti_lifted_name ?? ''}</td><td>${r.witness ?? ''}</td><td>${r.total_amount_auction ?? FIXED_AUCTION_AMOUNT}</td><td>${r.bid_amount ?? 0}</td><td><strong>${r.net_payout_to_winner ?? 0}</strong></td><td>${r.next_chitti_month_forward ?? 0}</td><td><div class="action-btns"><button type="button" class="edit-btn">Edit</button><button type="button" class="danger">Delete</button></div></td>`;
+        tr.querySelector('.edit-btn').addEventListener('click', () => fillMonthlyDetailForm(r));
+        tr.querySelector('.danger').addEventListener('click', async () => {
+          if (!confirm(`Sl.No ${r.sl_no} (${r.month_year}) డిలీట్ చేయాలా?`)) return;
+          const { error: delErr } = await supabase.from('chitti_monthly_details').delete().eq('sl_no', r.sl_no);
+          if (delErr) { msg.textContent = 'డిలీట్ ఎర్రర్: ' + delErr.message; return; }
+          loadMonthlyDetails();
+        });
+        body.appendChild(tr);
+      });
+    }
+
+    async function loadMonthlyDetails(preserveMonth) {
+      const { data, error } = await supabase.from('chitti_monthly_details').select('*').order('sl_no', { ascending: true });
+      if (error) { document.getElementById('mdListMsg').textContent = 'ఎర్రర్: ' + error.message; return; }
+      allMonthlyDetails = data || [];
+      populateMonthDropdown(allMonthlyDetails, preserveMonth);
+      renderMonthlyDetailsTable();
+      setNextMonthlySlNo();
+    }
+
+    async function searchMemberDropdown(inputEl, suggEl, onSelect) {
+      const q = inputEl.value.trim();
+      if (!q) { suggEl.classList.add('hidden'); return; }
+      const { data, error } = await supabase.rpc('search_chitti_members', { search_text: q, filter_status: '' });
+      if (error || !data?.length) {
+        suggEl.innerHTML = `<div class="suggestion-item">${error ? 'ఎర్రర్: ' + error.message : 'పేరు దొరకలేదు'}</div>`;
+        suggEl.classList.remove('hidden'); return;
+      }
+      suggEl.innerHTML = '';
+      data.slice(0, 6).forEach(row => {
+        const name = row.name_en || row.name_te || '';
+        const div = document.createElement('div');
+        div.className = 'suggestion-item';
+        div.textContent = `#${row.sl_no} — ${name} ${row.name_te && row.name_en ? '(' + row.name_te + ')' : ''}`;
+        div.addEventListener('click', () => { onSelect(row, name); suggEl.classList.add('hidden'); });
+        suggEl.appendChild(div);
+      });
+      suggEl.classList.remove('hidden');
+    }
+
+    mdLiftedInput.addEventListener('input', () => { clearTimeout(mdLiftedTimer); mdLiftedTimer = setTimeout(() => searchMemberDropdown(mdLiftedInput, mdLiftedSuggestions, (_, name) => { mdLiftedInput.value = name; }), 250); });
+    document.getElementById('mdLiftedSearchBtn').addEventListener('click', () => searchMemberDropdown(mdLiftedInput, mdLiftedSuggestions, (_, name) => { mdLiftedInput.value = name; }));
+    mdWitnessInput.addEventListener('input', () => { clearTimeout(mdWitnessTimer); mdWitnessTimer = setTimeout(() => searchMemberDropdown(mdWitnessInput, mdWitnessSuggestions, (_, name) => { mdWitnessInput.value = name; }), 250); });
+    document.getElementById('mdWitnessSearchBtn').addEventListener('click', () => searchMemberDropdown(mdWitnessInput, mdWitnessSuggestions, (_, name) => { mdWitnessInput.value = name; }));
+
+    document.getElementById('bulkPaymentForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const bulkMsg = document.getElementById('bulkMsg');
+      const { data: members, error: mErr } = await supabase.from('chitti_members').select('sl_no').order('sl_no', { ascending: true });
+      if (mErr || !members?.length) { bulkMsg.textContent = 'మెంబర్లు దొరకలేదు'; return; }
+      const monthNo = Number(document.getElementById('bulk_month_no').value);
+      const selectedDate = document.getElementById('bulk_date').value || null;
+      const rows = members.map(m => ({ member_sl_no: m.sl_no, month_no: monthNo, due_date: selectedDate, paid_date: selectedDate, amount_paid: Number(document.getElementById('bulk_amount').value), payment_mode: document.getElementById('bulk_payment_mode').value, status: document.getElementById('bulk_status').value, notes: document.getElementById('bulk_notes').value.trim() || null }));
+      const { error: iErr } = await supabase.from('chitti_payments').upsert(rows, { onConflict: 'member_sl_no,month_no' });
+      if (iErr) { bulkMsg.textContent = 'సేవ్ ఎర్రర్: ' + iErr.message; return; }
+      bulkMsg.textContent = `సక్సెస్! ${rows.length} మంది మెంబర్లకు Month ${monthNo} అప్‌డేట్ అయ్యింది.`;
+      loadPaymentSummary();
+    });
+
+    function fillPaymentForm(member, rec, selectedMonth) {
+      document.getElementById('member_sl_no').value = member.sl_no ?? '';
+      if (rec) {
+        const mNo = rec.month_no ?? getMonthNoFromLabel(selectedMonth);
+        document.getElementById('month_no').value = mNo;
+        document.getElementById('notes').value = rec.notes || getMonthYearFromMonthNo(mNo);
+        document.getElementById('amount_paid').value = rec.amount_paid ?? '';
+        document.getElementById('payment_mode').value = rec.payment_mode || 'cash';
+        document.getElementById('pay_status').value = rec.status || 'paid';
+      } else { updateAutoMonthNoForMember(member.sl_no); document.getElementById('amount_paid').value = ''; }
+      selectedPayBadge.textContent = `ఎడిట్ పేమెంట్: ${member.name_en ?? ''} (${document.getElementById('notes').value})`;
+      selectedPayBadge.classList.remove('hidden');
+      showSection('paymentCard');
+    }
+
+    function populateSummaryMonthDropdown() {
+      const cur = summaryMonthFilter.value;
+      const set = new Set();
+      cachedPayments.forEach(p => { const l = getPaymentMonthLabel(p); if (l) set.add(l); });
+      allMonthlyDetails.forEach(d => { if (d.month_year) set.add(d.month_year.trim()); });
+      summaryMonthFilter.innerHTML = `<option value="">అన్ని నెలలు (All Months)</option>` + [...set].map(m => `<option value="${m}">${m}</option>`).join('');
+      if (cur && set.has(cur)) summaryMonthFilter.value = cur;
+    }
+
+    function renderPaymentSummaryTable() {
+      const selectedMonth = summaryMonthFilter.value;
+      const statusSel = summaryStatusFilter.value;
+      const q = summarySearchInput.value.trim().toLowerCase();
+      const head = document.getElementById('summaryTableHead');
+      const body = document.getElementById('summaryTableBody');
+      const msg = document.getElementById('summaryMsg');
+      body.innerHTML = '';
+      const filtered = cachedMembers.filter(m => !q || (m.name_en || '').toLowerCase().includes(q) || (m.name_te || '').toLowerCase().includes(q) || (m.cell_number || '').includes(q) || String(m.sl_no ?? '').includes(q));
+      if (selectedMonth) {
+        head.innerHTML = `<tr><th>Sl No</th><th>Name (EN)</th><th>పేరు (TE)</th><th>Cell</th><th>${selectedMonth} స్టేటస్</th><th>కట్టిన అమౌంట్ (₹)</th><th>పేమెంట్ తేదీ</th><th>Action</th></tr>`;
+        let paid = 0, pending = 0, partial = 0, total = 0, count = 0;
+        filtered.forEach(m => {
+          const rec = cachedPayments.find(p => p.member_sl_no === m.sl_no && getPaymentMonthLabel(p) === selectedMonth);
+          const st = rec ? (rec.status || 'paid').toLowerCase() : 'pending';
+          if (statusSel && st !== statusSel) return;
+          count++; const amt = rec ? Number(rec.amount_paid || 0) : 0; total += amt;
+          if (st === 'paid') paid++; else if (st === 'partial') partial++; else pending++;
+          const badgeClass = st === 'paid' ? 'badge-paid' : (st === 'partial' ? 'badge-partial' : 'badge-pending');
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td>${m.sl_no ?? ''}</td><td>${m.name_en ?? ''}</td><td>${m.name_te ?? ''}</td><td>${m.cell_number ?? ''}</td><td><span class="badge ${badgeClass}">${st}</span></td><td><strong>₹${amt.toLocaleString('en-IN')}</strong></td><td>${rec ? (rec.paid_date || rec.due_date || '-') : '-'}</td><td><button type="button" class="edit-btn">Edit</button></td>`;
+          tr.querySelector('.edit-btn').addEventListener('click', () => fillPaymentForm(m, rec, selectedMonth));
+          body.appendChild(tr);
+        });
+        summaryStrip.textContent = `${selectedMonth} స్టేటస్ — Paid: ${paid} | Pending: ${pending} | Partial: ${partial} | మొత్తం: ₹${total.toLocaleString('en-IN')}`;
+        summaryStrip.classList.remove('hidden');
+        msg.textContent = `చూపిస్తున్న మెంబర్లు: ${count}`;
+      } else {
+        head.innerHTML = `<tr><th>Sl No</th><th>Name (EN)</th><th>పేరు (TE)</th><th>Chitti Status</th><th>కట్టిన నెలలు</th><th>మొత్తం కట్టినది (₹)</th><th>చివరి పేమెంట్ తేదీ</th></tr>`;
+        const payMap = {};
+        cachedPayments.forEach(p => {
+          if (!payMap[p.member_sl_no]) payMap[p.member_sl_no] = { count: 0, total: 0, lastDate: null };
+          const st = (p.status || 'paid').toLowerCase();
+          if (st === 'paid' || st === 'partial') payMap[p.member_sl_no].count++;
+          payMap[p.member_sl_no].total += Number(p.amount_paid || 0);
+          const d = p.paid_date || p.due_date;
+          if (d && (!payMap[p.member_sl_no].lastDate || d > payMap[p.member_sl_no].lastDate)) payMap[p.member_sl_no].lastDate = d;
+        });
+        let grandTotal = 0;
+        filtered.forEach(m => {
+          const info = payMap[m.sl_no] || { count: 0, total: 0, lastDate: null };
+          grandTotal += info.total;
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td>${m.sl_no ?? ''}</td><td>${m.name_en ?? ''}</td><td>${m.name_te ?? ''}</td><td>${m.chitti_status ?? ''}</td><td>${info.count}</td><td><strong>₹${info.total.toLocaleString('en-IN')}</strong></td><td>${info.lastDate ?? '-'}</td>`;
+          body.appendChild(tr);
+        });
+        summaryStrip.classList.add('hidden');
+        msg.textContent = `మొత్తం మెంబర్లు: ${filtered.length} | మొత్తం వసూలైన అమౌంట్: ₹${grandTotal.toLocaleString('en-IN')}`;
+      }
+    }
+
+    async function loadPaymentSummary() {
+      const [mRes, pRes] = await Promise.all([supabase.from('chitti_members').select('*').order('sl_no', { ascending: true }), supabase.from('chitti_payments').select('*')]);
+      if (mRes.error || pRes.error) return;
+      cachedMembers = mRes.data || []; cachedPayments = pRes.data || [];
+      populateSummaryMonthDropdown(); renderPaymentSummaryTable();
+    }
 
     function fillLiftForm(row) {
       document.getElementById('upd_sl_no').value = row.sl_no ?? '';
@@ -204,168 +1205,90 @@
       witnessInput.value = row.witness ?? '';
       document.getElementById('upd_lifted_date').value = row.lifted_date ?? '';
       document.getElementById('upd_lifted_amount').value = row.lifted_amount ?? '';
-
-      selectedMemberBadge.textContent = `ఎంచుకున్న మెంబర్: ${row.name_en ?? ''} ${row.name_te ? '(' + row.name_te + ')' : ''} — Sl No: ${row.sl_no}`;
+      selectedMemberBadge.textContent = `ఎడిట్ మెంబర్: ${row.name_en ?? ''} — Sl No: ${row.sl_no}`;
       selectedMemberBadge.classList.remove('hidden');
-      liftSuggestions.classList.add('hidden');
-      witnessSuggestions.classList.add('hidden');
-      document.getElementById('liftMsg').textContent = `Sl No ${row.sl_no} వివరాలు లోడ్ అయ్యాయి.`;
+      showSection('liftCard');
     }
 
     async function searchLiftCandidates() {
-      const q = liftNameSearch.value.trim();
-      if (!q) {
-        liftSuggestions.classList.add('hidden');
-        liftSuggestions.innerHTML = '';
-        return;
-      }
-
-      const { data, error } = await supabase.rpc('search_chitti_members', {
-        search_text: q,
-        filter_status: ''
-      });
-
-      if (error || !data || data.length === 0) {
-        liftSuggestions.innerHTML = `<div class="suggestion-item">${error ? 'ఎర్రర్: ' + error.message : 'సంబంధిత మెంబర్లు దొరకలేదు'}</div>`;
-        liftSuggestions.classList.remove('hidden');
-        return;
-      }
-
+      const q = liftNameSearch.value.trim(); if (!q) { liftSuggestions.classList.add('hidden'); return; }
+      const { data } = await supabase.rpc('search_chitti_members', { search_text: q, filter_status: '' });
       liftSuggestions.innerHTML = '';
-      for (const row of data.slice(0, 8)) {
-        const div = document.createElement('div');
-        div.className = 'suggestion-item';
-        div.textContent = `#${row.sl_no} — ${row.name_en ?? ''} ${row.name_te ? '(' + row.name_te + ')' : ''} | ${row.cell_number ?? ''} | ${row.chitti_status ?? ''}`;
-        div.addEventListener('click', () => fillLiftForm(row));
+      (data || []).slice(0, 8).forEach(row => {
+        const div = document.createElement('div'); div.className = 'suggestion-item';
+        div.textContent = `#${row.sl_no} — ${row.name_en ?? ''} ${row.name_te ? '(' + row.name_te + ')' : ''}`;
+        div.addEventListener('click', () => { fillLiftForm(row); liftSuggestions.classList.add('hidden'); });
         liftSuggestions.appendChild(div);
-      }
+      });
       liftSuggestions.classList.remove('hidden');
     }
 
-    // Witness పేరు సెర్చ్ (మెంబర్ల లిస్ట్ నుండే Fuzzy Search)
-    async function searchWitnessCandidates() {
-      const q = witnessInput.value.trim();
-      if (!q) {
-        witnessSuggestions.classList.add('hidden');
-        witnessSuggestions.innerHTML = '';
-        return;
-      }
-
-      const { data, error } = await supabase.rpc('search_chitti_members', {
-        search_text: q,
-        filter_status: ''
+    async function searchPayCandidates() {
+      const q = payNameSearch.value.trim(); if (!q) { paySuggestions.classList.add('hidden'); return; }
+      const { data } = await supabase.rpc('search_chitti_members', { search_text: q, filter_status: '' });
+      paySuggestions.innerHTML = '';
+      (data || []).slice(0, 8).forEach(row => {
+        const div = document.createElement('div'); div.className = 'suggestion-item';
+        div.textContent = `#${row.sl_no} — ${row.name_en ?? ''} ${row.name_te ? '(' + row.name_te + ')' : ''}`;
+        div.addEventListener('click', () => {
+          document.getElementById('member_sl_no').value = row.sl_no ?? '';
+          updateAutoMonthNoForMember(row.sl_no);
+          selectedPayBadge.textContent = `పేమెంట్ మెంబర్: ${row.name_en ?? ''} — Sl No: ${row.sl_no}`;
+          selectedPayBadge.classList.remove('hidden'); paySuggestions.classList.add('hidden'); payNameSearch.value = '';
+        });
+        paySuggestions.appendChild(div);
       });
+      paySuggestions.classList.remove('hidden');
+    }
 
-      if (error || !data || data.length === 0) {
-        witnessSuggestions.innerHTML = `<div class="suggestion-item">${error ? 'ఎర్రర్: ' + error.message : 'పేరు దొరకలేదు'}</div>`;
-        witnessSuggestions.classList.remove('hidden');
+    function fillMemberForm(row) {
+      document.getElementById('sl_no').value = row.sl_no ?? '';
+      document.getElementById('name_en').value = row.name_en ?? '';
+      document.getElementById('name_te').value = row.name_te ?? '';
+      document.getElementById('cell_number').value = row.cell_number ?? '';
+      document.getElementById('chitti_status').value = row.chitti_status ?? 'pending';
+      document.getElementById('lifted_sl_no').value = row.lifted_sl_no ?? '';
+      document.getElementById('witness').value = row.witness ?? '';
+      document.getElementById('lifted_date').value = row.lifted_date ?? '';
+      document.getElementById('lifted_amount').value = row.lifted_amount ?? '';
+      selectedEditMemberBadge.textContent = `ఎడిట్ మెంబర్: ${row.name_en ?? ''} ${row.name_te ? '(' + row.name_te + ')' : ''} — Sl No: ${row.sl_no}`;
+      selectedEditMemberBadge.classList.remove('hidden');
+      memberEditSuggestions.classList.add('hidden');
+      document.getElementById('memberMsg').textContent = 'వివరాలు లోడ్ అయ్యాయి. Cell Number మార్చి "సేవ్ / అప్‌డేట్ చేయండి" నొక్కండి.';
+      showSection('memberCard');
+    }
+
+    async function searchEditMemberCandidates() {
+      const q = memberEditSearch.value.trim();
+      if (!q) { memberEditSuggestions.classList.add('hidden'); return; }
+      const { data, error } = await supabase.rpc('search_chitti_members', { search_text: q, filter_status: '' });
+      if (error || !data?.length) {
+        memberEditSuggestions.innerHTML = `<div class="suggestion-item">${error ? 'ఎర్రర్: ' + error.message : 'సంబంధిత మెంబర్లు దొరకలేదు'}</div>`;
+        memberEditSuggestions.classList.remove('hidden');
         return;
       }
-
-      witnessSuggestions.innerHTML = '';
-      for (const row of data.slice(0, 6)) {
-        const displayName = row.name_en || row.name_te || '';
+      memberEditSuggestions.innerHTML = '';
+      data.slice(0, 8).forEach(row => {
         const div = document.createElement('div');
         div.className = 'suggestion-item';
-        div.textContent = `${displayName} ${row.name_te && row.name_en ? '(' + row.name_te + ')' : ''} — #${row.sl_no}`;
+        div.textContent = `#${row.sl_no} — ${row.name_en ?? ''} ${row.name_te ? '(' + row.name_te + ')' : ''} | ${row.cell_number || 'నంబర్ లేదు'}`;
         div.addEventListener('click', () => {
-          witnessInput.value = displayName;
-          witnessSuggestions.classList.add('hidden');
+          fillMemberForm(row);
+          memberEditSearch.value = '';
         });
-        witnessSuggestions.appendChild(div);
-      }
-      witnessSuggestions.classList.remove('hidden');
+        memberEditSuggestions.appendChild(div);
+      });
+      memberEditSuggestions.classList.remove('hidden');
     }
 
-    liftNameSearch.addEventListener('input', () => {
-      clearTimeout(liftSearchTimer);
-      liftSearchTimer = setTimeout(searchLiftCandidates, 250);
+    memberEditSearch.addEventListener('input', () => {
+      clearTimeout(memberEditTimer);
+      memberEditTimer = setTimeout(searchEditMemberCandidates, 250);
     });
-    document.getElementById('liftSearchBtn').addEventListener('click', searchLiftCandidates);
+    document.getElementById('memberEditSearchBtn').addEventListener('click', searchEditMemberCandidates);
 
-    witnessInput.addEventListener('input', () => {
-      clearTimeout(witnessSearchTimer);
-      witnessSearchTimer = setTimeout(searchWitnessCandidates, 250);
-    });
-    document.getElementById('witnessSearchBtn').addEventListener('click', searchWitnessCandidates);
-
-    document.addEventListener('click', (e) => {
-      if (!e.target.closest('.witness-wrap')) {
-        witnessSuggestions.classList.add('hidden');
-      }
-    });
-
-    async function checkSession() {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (session?.user) {
-        loginCard.classList.add('hidden');
-        appSection.classList.remove('hidden');
-        userEmailText.textContent = `లాగిన్: ${session.user.email}`;
-        loadMembers();
-      } else {
-        appSection.classList.add('hidden');
-        loginCard.classList.remove('hidden');
-      }
-    }
-
-    document.getElementById('loginBtn').addEventListener('click', async () => {
-      const email = document.getElementById('emailInput').value.trim();
-      const password = document.getElementById('passwordInput').value;
-      loginMsg.textContent = 'లాగిన్ అవుతోంది...';
-
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) {
-        loginMsg.textContent = 'ఎర్రర్: ' + error.message;
-        return;
-      }
-      loginMsg.textContent = '';
-      checkSession();
-    });
-
-    document.getElementById('passwordInput').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') document.getElementById('loginBtn').click();
-    });
-
-    document.getElementById('logoutBtn').addEventListener('click', async () => {
-      await supabase.auth.signOut();
-      checkSession();
-    });
-
-    // ఇప్పటికే ఉన్న మెంబర్ Lift వివరాలు అప్‌డేట్ చేయడం
-    document.getElementById('liftForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const liftMsg = document.getElementById('liftMsg');
-      const slNo = Number(document.getElementById('upd_sl_no').value);
-
-      const updates = {
-        chitti_status: document.getElementById('upd_status').value,
-        lifted_sl_no: document.getElementById('upd_lifted_sl_no').value ? Number(document.getElementById('upd_lifted_sl_no').value) : null,
-        witness: witnessInput.value.trim() || null,
-        lifted_date: document.getElementById('upd_lifted_date').value || null,
-        lifted_amount: document.getElementById('upd_lifted_amount').value ? Number(document.getElementById('upd_lifted_amount').value) : null
-      };
-
-      const { error } = await supabase
-        .from('chitti_members')
-        .update(updates)
-        .eq('sl_no', slNo);
-
-      if (error) {
-        liftMsg.textContent = 'ఎర్రర్: ' + error.message;
-        return;
-      }
-
-      liftMsg.textContent = `Sl No ${slNo} చిట్టీ వివరాలు అప్‌డేట్ అయ్యాయి!`;
-      selectedMemberBadge.classList.add('hidden');
-      liftNameSearch.value = '';
-      e.target.reset();
-      loadMembers();
-    });
-
-    // కొత్త మెంబర్ యాడ్ చేయడం
     document.getElementById('memberForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const memberMsg = document.getElementById('memberMsg');
       const payload = {
         sl_no: Number(document.getElementById('sl_no').value),
         name_en: document.getElementById('name_en').value.trim(),
@@ -377,96 +1300,109 @@
         lifted_date: document.getElementById('lifted_date').value || null,
         lifted_amount: document.getElementById('lifted_amount').value ? Number(document.getElementById('lifted_amount').value) : null
       };
-
-      const { error } = await supabase.from('chitti_members').insert(payload);
+      const { error } = await supabase
+        .from('chitti_members')
+        .upsert(payload, { onConflict: 'sl_no' });
       if (error) {
-        memberMsg.textContent = 'ఎర్రర్: ' + error.message;
+        document.getElementById('memberMsg').textContent = 'ఎర్రర్: ' + error.message;
         return;
       }
-      memberMsg.textContent = 'మెంబర్ సేవ్ అయ్యారు!';
+      document.getElementById('memberMsg').textContent = `Sl No ${payload.sl_no} మెంబర్ వివరాలు సేవ్ / అప్‌డేట్ అయ్యాయి!`;
+      selectedEditMemberBadge.classList.add('hidden');
+      memberEditSearch.value = '';
       e.target.reset();
       loadMembers();
+      loadPaymentSummary();
     });
 
-    // పేమెంట్ యాడ్ చేయడం
-    document.getElementById('paymentForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const paymentMsg = document.getElementById('paymentMsg');
-      const payload = {
-        member_sl_no: Number(document.getElementById('member_sl_no').value),
-        month_no: Number(document.getElementById('month_no').value),
-        due_date: document.getElementById('due_date').value || null,
-        paid_date: document.getElementById('paid_date').value || null,
-        amount_paid: Number(document.getElementById('amount_paid').value),
-        payment_mode: document.getElementById('payment_mode').value,
-        status: document.getElementById('pay_status').value,
-        notes: document.getElementById('notes').value.trim() || null
-      };
-
-      const { error } = await supabase.from('chitti_payments').insert(payload);
-      if (error) {
-        paymentMsg.textContent = 'ఎర్రర్: ' + error.message;
-        return;
-      }
-      paymentMsg.textContent = 'పేమెంట్ సేవ్ అయ్యింది!';
-      e.target.reset();
+    document.getElementById('memberClearBtn').addEventListener('click', () => {
+      document.getElementById('memberForm').reset();
+      selectedEditMemberBadge.classList.add('hidden');
+      memberEditSearch.value = '';
+      memberEditSuggestions.classList.add('hidden');
+      document.getElementById('memberMsg').textContent = '';
     });
 
-    // లిస్ట్ లోడ్ చేయడం (Fuzzy Search తో)
-    async function loadMembers() {
-      const listMsg = document.getElementById('listMsg');
-      const tableBody = document.getElementById('tableBody');
-      const q = searchInput.value.trim();
-      const status = statusFilter.value.trim();
+    document.getElementById('month_no').addEventListener('input', (e) => { document.getElementById('notes').value = getMonthYearFromMonthNo(e.target.value); });
+    document.getElementById('member_sl_no').addEventListener('input', (e) => updateAutoMonthNoForMember(e.target.value));
+    liftNameSearch.addEventListener('input', () => { clearTimeout(liftSearchTimer); liftSearchTimer = setTimeout(searchLiftCandidates, 250); });
+    document.getElementById('liftSearchBtn').addEventListener('click', searchLiftCandidates);
+    witnessInput.addEventListener('input', () => { clearTimeout(witnessSearchTimer); witnessSearchTimer = setTimeout(() => searchMemberDropdown(witnessInput, witnessSuggestions, (_, n) => { witnessInput.value = n; }), 250); });
+    document.getElementById('witnessSearchBtn').addEventListener('click', () => searchMemberDropdown(witnessInput, witnessSuggestions, (_, n) => { witnessInput.value = n; }));
+    payNameSearch.addEventListener('input', () => { clearTimeout(paySearchTimer); paySearchTimer = setTimeout(searchPayCandidates, 250); });
+    document.getElementById('paySearchBtn').addEventListener('click', searchPayCandidates);
 
-      listMsg.textContent = 'లోడ్ అవుతోంది...';
-      tableBody.innerHTML = '';
-
-      const { data, error } = await supabase.rpc('search_chitti_members', {
-        search_text: q,
-        filter_status: status
-      });
-
-      if (error) {
-        listMsg.textContent = 'ఎర్రర్: ' + error.message;
-        return;
-      }
-
-      listMsg.textContent = `మొత్తం రికార్డులు: ${data.length}`;
-      for (const row of data) {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td>${row.sl_no ?? ''}</td>
-          <td>${row.name_en ?? ''}</td>
-          <td>${row.name_te ?? ''}</td>
-          <td>${row.cell_number ?? ''}</td>
-          <td>${row.chitti_status ?? ''}</td>
-          <td>${row.lifted_sl_no ?? ''}</td>
-          <td>${row.witness ?? ''}</td>
-          <td>${row.lifted_date ?? ''}</td>
-          <td>${row.lifted_amount ?? ''}</td>
-          <td><button class="lift-btn" type="button">Edit / Lift</button></td>
-        `;
-
-        tr.querySelector('.lift-btn').addEventListener('click', () => {
-          fillLiftForm(row);
-          document.getElementById('liftCard').scrollIntoView({ behavior: 'smooth' });
-        });
-
-        tableBody.appendChild(tr);
+    async function checkSession() {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session?.user) {
+        loginCard.classList.add('hidden');
+        userSection.classList.add('hidden');
+        appSection.classList.remove('hidden');
+        userEmailText.textContent = `అడ్మిన్: ${session.user.email}`;
+        showMainMenu();
+        await loadMonthlyDetails(); loadMembers(); await loadPaymentSummary(); updateAutoMonthNoForMember(null);
+      } else {
+        appSection.classList.add('hidden');
+        if (userSection.classList.contains('hidden')) loginCard.classList.remove('hidden');
       }
     }
 
+    document.getElementById('loginBtn').addEventListener('click', async () => {
+      const { error } = await supabase.auth.signInWithPassword({ email: document.getElementById('emailInput').value.trim(), password: document.getElementById('passwordInput').value });
+      if (error) { loginMsg.textContent = 'ఎర్రర్: ' + error.message; return; }
+      loginMsg.textContent = ''; checkSession();
+    });
+    document.getElementById('passwordInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('loginBtn').click(); });
+    document.getElementById('logoutBtn').addEventListener('click', async () => { await supabase.auth.signOut(); checkSession(); });
+
+    document.getElementById('liftForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const slNo = Number(document.getElementById('upd_sl_no').value);
+      const { error } = await supabase.from('chitti_members').update({ chitti_status: document.getElementById('upd_status').value, lifted_sl_no: document.getElementById('upd_lifted_sl_no').value ? Number(document.getElementById('upd_lifted_sl_no').value) : null, witness: witnessInput.value.trim() || null, lifted_date: document.getElementById('upd_lifted_date').value || null, lifted_amount: document.getElementById('upd_lifted_amount').value ? Number(document.getElementById('upd_lifted_amount').value) : null }).eq('sl_no', slNo);
+      if (error) { document.getElementById('liftMsg').textContent = 'ఎర్రర్: ' + error.message; return; }
+      document.getElementById('liftMsg').textContent = `Sl No ${slNo} అప్‌డేట్ అయ్యింది!`;
+      selectedMemberBadge.classList.add('hidden'); e.target.reset(); loadMembers(); loadPaymentSummary();
+    });
+    document.getElementById('liftClearBtn').addEventListener('click', () => { document.getElementById('liftForm').reset(); selectedMemberBadge.classList.add('hidden'); });
+
+    document.getElementById('paymentForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const mNo = Number(document.getElementById('month_no').value);
+      const mYear = getMonthYearFromMonthNo(mNo);
+      const aDate = getAutoDateFromMonthNo(mNo);
+      const { error } = await supabase.from('chitti_payments').upsert({ member_sl_no: Number(document.getElementById('member_sl_no').value), month_no: mNo, due_date: aDate, paid_date: aDate, amount_paid: Number(document.getElementById('amount_paid').value), payment_mode: document.getElementById('payment_mode').value, status: document.getElementById('pay_status').value, notes: mYear }, { onConflict: 'member_sl_no,month_no' });
+      if (error) { document.getElementById('paymentMsg').textContent = 'ఎర్రర్: ' + error.message; return; }
+      document.getElementById('paymentMsg').textContent = `${mYear} పేమెంట్ సేవ్ అయ్యింది!`;
+      selectedPayBadge.classList.add('hidden'); e.target.reset(); await loadPaymentSummary(); updateAutoMonthNoForMember(null);
+    });
+    document.getElementById('payClearBtn').addEventListener('click', () => { document.getElementById('paymentForm').reset(); selectedPayBadge.classList.add('hidden'); updateAutoMonthNoForMember(null); });
+
+    async function loadMembers() {
+      const { data, error } = await supabase.rpc('search_chitti_members', { search_text: searchInput.value.trim(), filter_status: statusFilter.value.trim() });
+      if (error) return;
+      document.getElementById('listMsg').textContent = `మొత్తం రికార్డులు: ${data.length}`;
+      const body = document.getElementById('tableBody'); body.innerHTML = '';
+      data.forEach(row => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${row.sl_no ?? ''}</td><td>${row.name_en ?? ''}</td><td>${row.name_te ?? ''}</td><td>${row.cell_number ?? ''}</td><td>${row.chitti_status ?? ''}</td><td>${row.lifted_sl_no ?? ''}</td><td>${row.witness ?? ''}</td><td>${row.lifted_date ?? ''}</td><td>${row.lifted_amount ?? ''}</td><td><button type="button" class="edit-btn">Edit</button></td>`;
+        tr.querySelector('.edit-btn').addEventListener('click', () => fillLiftForm(row));
+        body.appendChild(tr);
+      });
+    }
+
+    mdMonthFilter.addEventListener('change', renderMonthlyDetailsTable);
+    mdSearchInput.addEventListener('input', renderMonthlyDetailsTable);
+    document.getElementById('mdRefreshBtn').addEventListener('click', () => loadMonthlyDetails());
+    document.getElementById('mdClearBtn').addEventListener('click', () => { mdMonthFilter.value = ''; mdSearchInput.value = ''; renderMonthlyDetailsTable(); });
     document.getElementById('refreshBtn').addEventListener('click', loadMembers);
-    document.getElementById('clearBtn').addEventListener('click', () => {
-      searchInput.value = '';
-      statusFilter.value = '';
-      loadMembers();
-    });
+    document.getElementById('clearBtn').addEventListener('click', () => { searchInput.value = ''; statusFilter.value = ''; loadMembers(); });
     statusFilter.addEventListener('change', loadMembers);
-    searchInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') loadMembers();
-    });
+    searchInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') loadMembers(); });
+    summaryMonthFilter.addEventListener('change', renderPaymentSummaryTable);
+    summaryStatusFilter.addEventListener('change', renderPaymentSummaryTable);
+    summarySearchInput.addEventListener('input', renderPaymentSummaryTable);
+    document.getElementById('summaryRefreshBtn').addEventListener('click', loadPaymentSummary);
+    document.getElementById('summaryClearBtn').addEventListener('click', () => { summaryMonthFilter.value = ''; summaryStatusFilter.value = ''; summarySearchInput.value = ''; renderPaymentSummaryTable(); });
 
     checkSession();
   </script>
